@@ -4,6 +4,9 @@
 \usepackage{natbib} % For bibliography citations
 \usepackage[caption=false,subrefformat=parens,labelformat=parens]{subfig}
 \usepackage{float} % Provides the [H] float specifier to place tables/figures exactly here
+\usepackage{amsmath, amsthm}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
 
 \doublespacing
 \begin{document}
@@ -46,6 +49,9 @@
 %
 \section{Discrete Time Markov Chains}
 \input{body/Markov_Chains/MarkovChainsFoundations}
+%
+\section{Sequential Decision Theory}
+\input{body/Decision Theory/sequential_decision_theory}
 %
 \section{Building the Board as a Markov Chain}
 \input{body/BuildingBoard/BuildingtheBoard}
