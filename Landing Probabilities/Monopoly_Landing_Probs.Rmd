@@ -40,7 +40,7 @@ dice <- as.data.frame(cbind(moves,probs,probs_doub,probs_nondoub))
 
 ```{r, eval = FALSE}
 # Transition Matrix (ignoring double rules)
-P <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+P <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 # Looping through every position and every die sum
 for(currentstate in 1:40){
@@ -65,13 +65,13 @@ rowSums(P)
 
 ```{r}
 #Transition Matrix (with double rules)
-P_doub <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+P_doub <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 # N represent the matrix of non double die rolls
-N <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+N <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 # D represent the matrix of double die rolls
-D <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+D <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 # Looping through every position and every die sum
 for(currentstate in 1:40){
@@ -104,7 +104,7 @@ rowSums(P_doub)
 #Transition Matrix (with double rules and Community Chest and Chance Cards)
 
 # C represent the matrix the player's move when they draw a Chance or community Chest card
-C <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+C <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 for (currentstate in 1:40){
   
@@ -217,7 +217,7 @@ rowSums(P_doub_C)
 #Transition Matrix (with double rules and Community Chest and Chance Cards and Jail Square)
 
 # J represents the jail space and position so the player leaves jail from position 11
-J <- matrix(0, nrow = 40, ncol = 40, dimnames = c(spaces[2],spaces[2]))
+J <- matrix(0, nrow = 40, ncol = 40, dimnames = list(spaces[1:40, 2],spaces[1:40, 2]))
 
 for(currentstate in 1:40){
   
@@ -243,8 +243,8 @@ rowSums(P_doub_C_J)
 # Function for the different human choice of getting out of jail
 ## Inputs: transition matrix
 ### transition matrix
-### prob_choosing- the probability of choosing each option (pay the fine, use get out jail card, roll for doubles)
-### C- matrix that determines movement with chance and community chest spaces
+### prob_choosing: the probability of choosing each option (pay the fine, use get out jail card, roll for doubles)
+### C: matrix that determines movement with chance and community chest spaces
 
 Jail_choices <- function(transition_matrix, prob_choosing, C){
   
@@ -253,6 +253,7 @@ Jail_choices <- function(transition_matrix, prob_choosing, C){
   
   #pay fine: no change to current jail row
   transition_matrix[31, ] <- prob_choosing[1] * current_row
+  
   #Use Get out Jail card: no change to current jail row
   transition_matrix[31, ] <- transition_matrix[31, ] + prob_choosing[2] * current_row
   
@@ -278,30 +279,141 @@ Jail_choices <- function(transition_matrix, prob_choosing, C){
   return(transition_matrix)
 }
 
-P5 <- Jail_choices(P4, c(0.6,0.1,0.3), C)
+P5 <- Jail_choices(P_doub_C_J, c(0.01,0.01,0.98), C)
 rowSums(P5)
 ```
 
 
 
+```{r}
+# Function for the different human choice of getting out of jail with 3 turn limit
+## Inputs: transition matrix
+### transition matrix
+### prob_choosing: the probability of choosing each option (pay the fine, use get out jail card, roll for doubles)
+### C: matrix that determines movement with chance and community chest spaces
 
+Jail_choices_3turns <- function(transition_matrix, prob_choosing, C){
+  
+  # Board names from the CSV (40 spaces + Jail turn 2 + Jail turn 3)
+  squares <- spaces[[2]]
+  
+  # Expand the transition matrix to 42 x 42 using those names
+  new_matrix <- matrix(0, nrow = 42, ncol = 42, dimnames = list(squares, squares))
+  new_matrix[1:40, 1:40] <- transition_matrix
+  transition_matrix <- new_matrix
+  
+  # Add two zero columns to C so its rows match the 42 states
+  C <- cbind(C, 0, 0)
+  
+  #current jail of the transition
+  current_row <- transition_matrix[31, ]
+  
+  # Jail turns (31 = turn 1, 41 = turn 2, 42 = turn 3)
+  jail_states <- c(31, 41, 42)
+  
+  # Where the player goes after failing to roll doubles
+  next_jail <- c(41, 42, NA)
+  
+  # Repeat the jail choices for each turn in jail
+  for (k in 1:3){
+    jail <- jail_states[k]
+  
+  #pay fine: no change to current jail row
+  transition_matrix[jail, ] <- prob_choosing[1] * current_row
+  
+  #Use Get out Jail card: no change to current jail row
+  transition_matrix[jail, ] <- transition_matrix[jail, ] + prob_choosing[2] * current_row
+  
+  #For every two sided die roll possibilities
+  for (dice1 in 1:6){
+    for (dice2 in 1:6){
+      
+  #Current space is now sum of die moving from position 11
+  currentstate <- 11 + dice1 + dice2
+  
+  #Roll doubles
+  if(dice1 == dice2){
+    
+    # Treating each roll as unique there are 1/36 possible rolls  
+    transition_matrix[jail, ] <- transition_matrix[jail, ] + prob_choosing[3] * 1/36 * C[currentstate, ]
+    
+  } else if (k < 3) {
+    
+    # Remain in Jail (moves to the next jail turn)
+    # Treating each roll as unique there are 1/36 possible rolls 
+    transition_matrix[jail, next_jail[k]] <- transition_matrix[jail, next_jail[k]] + prob_choosing[3] * 1/36
+    
+  } else {
+    
+    # Third failed roll, must pay $50 and move the sum of the dice
+    transition_matrix[jail, ] <- transition_matrix[jail, ] + prob_choosing[3] * 1/36 * C[currentstate, ]
+    }
+  }
+}
+  }
+  return(transition_matrix)
+}
+
+P6 <- Jail_choices_3turns(P_doub_C_J, c(0.01,0.01,0.98), C)
+rowSums(P6)
+
+
+
+
+
+
+
+```
 
 
 
 ```{r}
-P4_df <- as.data.frame(P4)
+library(ggplot2)
+
+df <- as.data.frame(as.table(P6))
+names(df) <- c("From", "To", "Prob")
+
+ggplot(df, aes(x = To, y = From, fill = Prob)) +
+  geom_tile(color = "grey90") +
+  scale_fill_gradient(low = "white", high = "purple") +
+  scale_y_discrete(limits = rev) +      
+  labs(title = "Transition matrix P5", x = "To", y = "From") +
+  theme_minimal(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
 ```
+
+
 
 
 ```{r}
 library(markovchain)
+
 squares <- as.character(spaces[[2]])
 
 Mboard <- new("markovchain",
               states = squares,
               byrow = TRUE,
-              transitionMatrix = P5,
+              transitionMatrix = P6,
               name = "Monopoly")
+
+
+ss <- steadyStates(Mboard)
+
+pi_hat <- ss[1, ]
+df_pi <- data.frame(space = factor(names(pi_hat), levels = names(pi_hat)),
+                    prob  = pi_hat)
+
+ggplot(df_pi, aes(space, prob)) +
+  geom_col(fill = "darkred") +
+  labs(x = NULL, y = "Long-run probability", title = "Stationary distribution") +
+  theme_minimal(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+
+
+# Squares ranked by long-run probability
+round(sort(pi_hat, decreasing = TRUE), 4)
+
 
 #steadyStates(Mboard)
 absorbingStates(Mboard)
@@ -310,6 +422,11 @@ is.regular(Mboard)
 is.stochasticallyMonotone(Mboard)
 period(Mboard)
 ```
+
+
+
+
+
 
 
 
