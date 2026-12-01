@@ -33,3 +33,6 @@ The simplest version of the transition matrix considers only how a single roll o
 \label{tab:dice}
 \end{table}
 
+Since each of the 35 rolls appears exactly once in Table~\ref{tab:dice}, the probabilities sum to 1, so Table~\ref{tab:dice} is the probability distribution of the sum of two dice. To build the transition matrix, for each starting space, add the probability of each sum to the space the player would land on. A player who moves past Boardwalk ($s_{40}$) continues around the board from GO ($s_1$). Each transition probability \eqref{eq:transition} is the probability that one roll moves the player from $s_i$ to $s_j$.
+
+Each row of this $40 \times 40$ matrix is the distribution from Table~\ref{tab:dice}, shifted to start after the player's current space, so each row sums to 1. Each column also contains the same 11 probabilities, so this transition matrix is unique in that each column also sums to 1. This is because its stationary distribution EQUATION REFERENCE is uniform. If board movement depended only on the dice, every space would have a long-run probability of $\frac{1}{40}$, but Monopoly adds challenges from doubles, card, and jail rules, so this isn't the true transition matrix. 
