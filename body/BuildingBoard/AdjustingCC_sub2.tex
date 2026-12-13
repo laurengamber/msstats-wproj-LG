@@ -1,0 +1,49 @@
+When a player lands on a Chance space, the player must draw a Chance card. When a player lands on a Community Chest space, the player must draw a Community Chest card. Some cards require the player to pay a fine, move to a different space, or even receive money. To model the cards that move a player, a $40 \times 40$ matrix $C$ was built. Each row of $C$ represents the space the player lands on, and each column represents the space where the player ends up after drawing any card. The Community Chest and Chance card decks each have 16 cards, and it is assumed that the deck is drawn with replacement and shuffled after every draw, so each time, every card has a probability of $\frac{1}{16}$ of being drawn.
+
+Two of the 16 Community Chest cards move the player: `Advance to GO` and `Go to Jail`. This follows that a player who lands on Community Chest ($s_3$, $s_{18}$, or $s_{34}$) does not move with a probability of $\frac{14}{16}$, moves to GO with a probability of $\frac{1}{16}$, and moves to Jail with a probability of $\frac{1}{16}$.
+
+Ten of the 16 Chance cards move a player, so a player who lands on Chance ($s_8$, $s_{23}$, or $s_{37}$ stays on Chance with a probability of $\frac{6}{16}$. Table ~\ref{tab:chance} shows where each card sends the player. Six cards send the player to the same space from evert Chance space. Three cards, `Nearest Railroad`, `Nearest Utility` and `Go Back 3 Spaces` movement depend on which Chance space the player is on.  
+
+
+\begin{table}[H]
+\centering
+\begingroup
+\setlength{\tabcolsep}{3pt} 
+\renewcommand{\arraystretch}{1.1}
+\small
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Card} & \textbf{Amounts} & \textbf{Probability} & \textbf{From $s_8$} & \textbf{From $s_{23}$} & \textbf{From $s_{37}$} \\
+\hline
+Advance to GO                 & 1 & 1/16 &  \multicolumn{3}{c|}{GO}  \\
+\hline
+Advance to Reading Railroad   & 1 & 1/16 & \multicolumn{3}{c|}{Reading RR} \\
+\hline
+Advance to St.\ Charles Place & 1 & 1/16 & \multicolumn{3}{c|}{St. Charles Place} \\
+\hline
+Advance to Illinois Avenue    & 1 & 1/16 & \multicolumn{3}{c|}{Illinois Avenue} \\
+\hline
+Advance to Boardwalk          & 1 & 1/16 & \multicolumn{3}{c|}{Boardwalk} \\
+\hline
+Go to Jail                    & 1 & 1/16 & \multicolumn{3}{c|}{Jail} \\
+\hline
+Nearest Railroad              & 2 & 2/16 & Pennsylvania RR & B\&O RR & Reading RR \\
+\hline
+Nearest Utility               & 1 & 1/16 & Electric Co. & Water Works & Electric Co. \\
+\hline
+Go Back 3 Spaces              & 1 & 1/16 & Income Tax & New York Ave. & Community\ Chest \\
+\hline
+No movement                   & 6 & 6/16 & \multicolumn{3}{c|}{No Movement} \\
+\hline
+\end{tabular}
+}
+\endgroup
+\caption{Chance cards and the space each card sends the player to from each Chance space}
+\label{tab:chance}
+\end{table}
+
+If two cards send the player to the same space, their probabilities are added for the $C$ matrix. For example, from the $s_{37}$ chance space, the `Advance to Reading Railroad cards and the two `Nearest Railroad` cards both send a player to Reading Railroad, so the probability from that cell of the $C$ matrix is $\frac{3}{16}$. Also, player who lands on any other space stays there with a probability of 1. 
+
+Each roll has two steps. First, the player moves the sum of the dice, which is given by $N$ and $D$. Second, if the player lands on Chance or Community Chest, the player draws a card and may move again, which is given by $C$. Multiplying $N$ and $D$ by $C$ combines these two steps.
+
