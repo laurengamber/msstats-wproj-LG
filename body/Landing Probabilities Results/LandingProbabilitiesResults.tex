@@ -1,1 +1,18 @@
-The final model is 
+The final model is the $42 \times 42$ transition matrix that includes doubles, Chance and Community Chest cards, and players' choices when leaving jail. Its properties were checked using the markovchain package \citep{spedicato_markovchain_2024}. The \texttt{absorbingStates()} function returned no absorbing states (Definition~\ref{def:absorbing}). This means that a player will not get stuck on a single board space. The \texttt{is.irreducible()} function shows that the chain is irreducible (Definition~\ref{def:irreducible}), so every state can be reached from every other state. Additionally, the \texttt{period()} function returns a period of 1 (Definition~ref{def:period}), so this Markov chain is aperiodic, meaning that a player does not return to a board space only at fixed intervals. Also, the \texttt{is.regular()} function shows that this chain is regular (Definition~\ref{def:regular}), which implies that it has a unique stationary distribution (Definition~\ref{def:stationary}). 
+
+Scenario 1
+
+Scenario 2
+
+Scenario 3
+
+
+
+The stationary distribution  (Definition~\ref{def:stationary}) of this Markov chain was found using the \texttt{steadyStates()} function from the markovchain package \citep{spedicato_markovchain_2024}. Figure~\ref{fig:stationary} shows the long-run probability that a player ends a turn in each of the 42 states, where a player in Jail pays the fine with probability 0.45, uses a Get Out of Jail Free card with probability 0.1, and tries to roll for double with probability 0.45. The dashed line at $\frac{1}{40}$ shows the probability each state would have in a dice-only model. 
+
+\begin{figure}[H] 
+\centering
+\includegraphics[width =\textwidth]{figures/stationarydistributionS1.png}
+\caption{Scenario 1: Stationary distribution of the 40 board spaces and Jail spaces, colored by property group. The dashed line is the probability $\frac{1}{40}$ from the dice-only model.}
+\label{fig:stationary}
+\end{figure}
