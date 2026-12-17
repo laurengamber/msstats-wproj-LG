@@ -1,5 +1,17 @@
 # MS Statistics Writing Project Meeting Notes
 
+## 12/17/26
+_Discussion_:
+* Use `citation` function in R to create citations for R packages, e.g., `citation("markovchain")`
+* Will read about sequential decision theory and Markov decision processes and expand analysis/results
+* Plan for weekly meetings in spring semester (pick time on MWF)
+* Goal to have completed by presentations in March; final editing in April
+
+_Goals for next meeting_:
+* Copy papers from ipad into Zotero
+* Continue to add comments to R code
+* Write, write, write! Focus on related works section for next time.
+
 ## 11/12/26
 _Discussion_:
 * Two phases of the project: (1) Where they land; (2) what they do.
