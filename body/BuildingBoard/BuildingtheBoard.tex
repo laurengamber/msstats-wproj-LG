@@ -1,1 +1,7 @@
-words words many words
+The position of a single player at the end of each turn was modeled by a discrete-time Markov chain. In this model, the probability of the player's current position depends only on that player's previous end-of-turn position, as required by the Markov property \eqref{eq:markov}.
+
+The transition matrix was built in stages, adding one rule of the game at a time. The first stage was modeling the movement from a single roll of two dice; the second stage was accounting for the extra rolls after doubles and going to jail on a third consecutive double; the third stage was incorporating the movement caused by Chance and Community Chest cards; and the fourth stage was adding the rules for staying in and leaving jail.
+
+Each stage modified the working transition matrix; it was checked in R that after every stage, every row of the transition matrix sums to 1. The final model is a $42 \times 42$ transition matrix.
+
+The final model has three simplifying assumptions. First, the Community Chest and Chance decks are drawn with replacement and shuffled after every draw. This ensures that every card in a deck is equally likely to be chosen on every draw and is independent of the previous draw. Second, a player in jail chooses how to leave jail according to fixed probabilities that do not change over the course of the game. Third, a "Get Out of Jail" free card is treated as one of those fixed probabilities and does not depend on whether a player has one.

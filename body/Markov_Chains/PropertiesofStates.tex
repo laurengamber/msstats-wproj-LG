@@ -1,1 +1,71 @@
-More properties: write about aperiodic, irreducible 
+The states of a discrete-time Markov chain can be classified by their properties \citep{spedicato_markovchain_2024}.
+
+\begin{definition}[Accessible and Communicating States]
+\label{def:accessible}
+A state $s_j$ is accessible from state $s_i$, written $s_i \rightarrow s_j$, there is some $n>0$ such that 
+\begin{equation}
+    p_{ij}^{(n)} > 0.
+    \label{eq:accessible}
+\end{equation}
+If both $s_i \rightarrow s_j$ and $s_j \rightarrow s_i$, then $s_i$ and $s_j$ are said to communicate.
+\end{definition}
+
+This means that $s_j$ is accessible from $s_i$ if a chain starting at $s_i$ has a positive probability of reaching $s_j$ at some point, using the n-step transition probability \eqref{eq:nstep}. A set of states that communicate is called a communicating class. A communicating class is said to be closed if no state outside the class can be reached by any state inside the class \citep{spedicato_markovchain_2024}.
+
+\begin{definition}[Irreducible Chain]
+\label{def:irreducible}
+A Markov chain is irreducible if it is made up of only one communicating class, so all of its states communicate.
+\end{definition}
+
+In an irreducible chain, every state can be reached from every other state \citep{spedicato_markovchain_2024}. 
+
+\begin{definition}[Absorbing State]
+\label{def:absorbing}
+A state $s_i$ is absorbing if 
+\begin{equation}
+    p_{ii} = 1.
+    \label{eq:absorbing}
+\end{equation}
+\end{definition}
+
+An absorbing state is a closed communicating class, so once the chain enters an absorbing state, it can never leave \citep{spedicato_markovchain_2024}.
+
+\begin{definition}[Period]
+\label{def:period}
+\begin{equation}
+    k_i = \gcd\{ n : \Pr(X_n = s_i \mid X_0 = s_i) > 0\}.
+    \label{eq:period}
+\end{equation}
+where $\gcd$ is the greatest common divisor. If $k_i = 1$, the state $s_i$ is aperiodic, and if $k_i > 1$, the state $s_i$ is periodic with period $k_i$.
+\end{definition}
+
+This means a periodic state can return to itself only after a multiple of $k_i$ steps, while an aperiodic state's returns are not limited to multiples of a fixed number of steps \citep{spedicato_markovchain_2024}. States in the same communicating class have the same period, so every state of an irreducible chain shares the same period, which is also the period of the chain \citep{spedicato_markovchain_2024}. 
+
+\begin{definition}[Regular Chain]
+\label{def:regular}
+A Markov chain is regular if some power of its transition matrix $P$ has only positive entries.
+\begin{equation}
+    p_{ij}^n > 0 \quad \text{for all } s_i,s_j \in S
+    \label{eq:regular}
+\end{equation}
+\end{definition}
+
+Each cell of $P^n$ is an n-step transition probability \eqref{eq:nstep} so a chain is regular if there exists a number of steps $n$ where it is possible to go from every state to every other state in exactly $n$ steps \citep{grinstead_charles_m_introduction_1997}. A regular chain is always reducible, but an irreducible chain is not always regular, because in an irreducible chain the number of steps is allowed to differ for each pair of states. Regular chains have a unique stationary distribution \citep{grinstead_charles_m_introduction_1997}.
+
+\begin{definition}[Stationary Distribution]
+\label{def:stationary}
+For a time-homogeneous Markov chain with transition matrix $P$, a stationary distribution is a row vector $\pi$ such that
+\begin{equation}
+    \pi P = \pi, \quad \sum_{j \in S} \pi_j =1, \quad 0 \le \pi_j \le 1.
+    \label{eq:stationary}
+\end{equation}
+\end{definition}
+
+The stationary distribution gives the long-run proportion of time the chain spends in each state \citep{spedicato_markovchain_2024}. If a chain is irreducible and aperiodic, then it has a stationary limiting distribution. As a result,
+
+\begin{equation}
+\lim_{n \to \infty} P^{n} = \pi
+\label{eq:limit}
+\end{equation}
+
+This means that after many, many steps, the probability of being in each state no longer depends on the starting state. The stationary distribution is found by decomposing $P$ into its eigenvalues and eigenvectors \citep{spedicato_markovchain_2024}.

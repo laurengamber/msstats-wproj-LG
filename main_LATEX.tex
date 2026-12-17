@@ -2,9 +2,9 @@
 
 \usepackage{WPROJ} % Style file
 \usepackage{natbib} % For bibliography citations
-\usepackage[caption=false,subrefformat=parens,labelformat=parens]{subfig}
 \usepackage{float} % Provides the [H] float specifier to place tables/figures exactly here
 \usepackage{amsmath, amsthm}
+\usepackage{subcaption} % subfigure environment
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 
@@ -25,6 +25,18 @@
 %
 \section{Related Works}\label{sec:background}
 \input{body/background}
+%
+\section{Discrete Time Markov Chains}
+\input{body/Markov_Chains/MarkovChainsFoundations}
+%
+\subsection{Properties of States}
+\input{body/Markov_Chains/PropertiesofStates}
+%
+\section{Sequential Decision Theory}
+\input{body/Decision Theory/sequential_decision_theory}
+%
+\section{Markov Decision Processes}
+\input{body/MarkovDecisionProcess/MarkovDecisionProcess}
 %
 \section{The Rules of Monopoly}\label{sec:RulesofMonopoly}
 \input{body/Rules/RulesofMonopoly}
@@ -47,12 +59,6 @@
 \subsection{Bankruptcy}
 \input{body/Rules/Bankruptcy_Rules_sub}
 %
-\section{Discrete Time Markov Chains}
-\input{body/Markov_Chains/MarkovChainsFoundations}
-%
-\section{Sequential Decision Theory}
-\input{body/Decision Theory/sequential_decision_theory}
-%
 \section{Building the Board as a Markov Chain}
 \input{body/BuildingBoard/BuildingtheBoard}
 %
@@ -71,8 +77,11 @@
 \subsubsection{Leaving Jail}
 \input{body/BuildingBoard/AddingJailState_sub2}
 %
-\section{Methods}\label{sec:methods}
-\input{body/methods}
+\section{Landing Probabilities Results}
+\input{body/Landing Probabilities Results/LandingProbabilitiesResults}
+%
+\section{From Chain to Markov Decision Process}
+\input{body/BuildingMDP/BuildingMDP}
 %
 \section{Conclusion}\label{sec:conclusion}
 \input{body/conclusion}
@@ -84,4 +93,4 @@
 \bibliographystyle{apalike}
 \bibliography{references}
 
-\end{document}}
+\end{document}
