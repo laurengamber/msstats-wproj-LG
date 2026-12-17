@@ -2,9 +2,9 @@
 
 \usepackage{WPROJ} % Style file
 \usepackage{natbib} % For bibliography citations
-\usepackage[caption=false,subrefformat=parens,labelformat=parens]{subfig}
 \usepackage{float} % Provides the [H] float specifier to place tables/figures exactly here
 \usepackage{amsmath, amsthm}
+\usepackage{subcaption} % subfigure environment
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
 
@@ -34,6 +34,9 @@
 %
 \section{Sequential Decision Theory}
 \input{body/Decision Theory/sequential_decision_theory}
+%
+\section{Markov Decision Processes}
+\input{body/MarkovDecisionProcess/MarkovDecisionProcess}
 %
 \section{The Rules of Monopoly}\label{sec:RulesofMonopoly}
 \input{body/Rules/RulesofMonopoly}
@@ -77,6 +80,8 @@
 \section{Landing Probabilities Results}
 \input{body/Landing Probabilities Results/LandingProbabilitiesResults}
 %
+\section{From Chain to Markov Decision Process}
+\input{body/BuildingMDP/BuildingMDP}
 %
 \section{Conclusion}\label{sec:conclusion}
 \input{body/conclusion}
@@ -88,4 +93,4 @@
 \bibliographystyle{apalike}
 \bibliography{references}
 
-\end{document}}
+\end{document}
