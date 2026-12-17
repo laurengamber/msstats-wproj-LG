@@ -12,6 +12,14 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r}
+# Load Packages 
+library(ggplot2)
+library(markovchain)
+```
+
+
+
+```{r}
 #Data file of spaces and positions on the game board
 spaces <- read.csv("Monopoly(Spaces).csv")
 head(spaces)
@@ -60,6 +68,7 @@ for(currentstate in 1:40){
 
 # Checking that each row adds up to 1
 rowSums(P)
+colSums(P)
 ```
 
 
@@ -98,6 +107,10 @@ P_doub[,31] <- P_doub[,31] + (1/6)^3
 
 # Checking that each row adds up to 1
 rowSums(P_doub)
+
+# Checking that each row of N sums to 5/6 and D sums to 1/6
+rowSums(N)
+rowSums(D)
 ```
 
 ```{r}
@@ -210,6 +223,7 @@ P_doub_C[,31] <- P_doub_C[,31] + rowSums(DC %*% DC %*% DC)
 
 # Checking that each row adds up to 1
 rowSums(P_doub_C)
+
 ```
 
 
@@ -354,8 +368,9 @@ Jail_choices_3turns <- function(transition_matrix, prob_choosing, C){
   return(transition_matrix)
 }
 
-P6 <- Jail_choices_3turns(P_doub_C_J, c(0.01,0.01,0.98), C)
-rowSums(P6)
+#Scenario 1
+TransitionMatrix <- Jail_choices_3turns(P_doub_C_J, c(0.45,0.1,0.45), C)
+rowSums(TransitionMatrix)
 
 
 
@@ -367,98 +382,325 @@ rowSums(P6)
 
 
 
-```{r}
-library(ggplot2)
-
-df <- as.data.frame(as.table(P6))
-names(df) <- c("From", "To", "Prob")
-
-ggplot(df, aes(x = To, y = From, fill = Prob)) +
-  geom_tile(color = "grey90") +
-  scale_fill_gradient(low = "white", high = "purple") +
-  scale_y_discrete(limits = rev) +      
-  labs(title = "Transition matrix P5", x = "To", y = "From") +
-  theme_minimal(base_size = 8) +
-  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
-
-```
-
 
 
 
 ```{r}
-library(markovchain)
+# Scenario 1
+TransitionMatrix1 <- Jail_choices_3turns(P_doub_C_J, c(0.45,0.1,0.45), C)
+
+# Scenario 2
+TransitionMatrix2 <- Jail_choices_3turns(P_doub_C_J, c(0.85,0.1,0.05), C)
+
+# Scenario 3
+TransitionMatrix3 <- Jail_choices_3turns(P_doub_C_J, c(0.05,0.1,0.85), C)
 
 squares <- as.character(spaces[[2]])
 
-Mboard <- new("markovchain",
+Mboard1 <- new("markovchain",
               states = squares,
               byrow = TRUE,
-              transitionMatrix = P6,
+              transitionMatrix = TransitionMatrix1,
               name = "Monopoly")
 
+Mboard2 <- new("markovchain",
+              states = squares,
+              byrow = TRUE,
+              transitionMatrix = TransitionMatrix2,
+              name = "Monopoly")
 
-ss <- steadyStates(Mboard)
+Mboard3 <- new("markovchain",
+              states = squares,
+              byrow = TRUE,
+              transitionMatrix = TransitionMatrix3,
+              name = "Monopoly")
 
-pi_hat <- ss[1, ]
-df_pi <- data.frame(space = factor(names(pi_hat), levels = names(pi_hat)),
-                    prob  = pi_hat)
+#Checking Properties: Scenario 1 
+absorbingStates(Mboard1)
+is.irreducible(Mboard1)
+is.regular(Mboard1)
+period(Mboard1)
 
-ggplot(df_pi, aes(space, prob)) +
-  geom_col(fill = "darkred") +
-  labs(x = NULL, y = "Long-run probability", title = "Stationary distribution") +
-  theme_minimal(base_size = 9) +
+#Checking Properties: Scenario 2 
+absorbingStates(Mboard2)
+is.irreducible(Mboard2)
+is.regular(Mboard2)
+period(Mboard2)
+
+#Checking Properties: Scenario 3 
+absorbingStates(Mboard3)
+is.irreducible(Mboard3)
+is.regular(Mboard3)
+period(Mboard3)
+```
+
+
+
+```{r}
+
+
+# Scenario 1
+df1 <- as.data.frame(as.table(TransitionMatrix1))
+names(df1) <- c("From", "To", "Prob")
+
+# Scenario 2
+df2 <- as.data.frame(as.table(TransitionMatrix2))
+names(df2) <- c("From", "To", "Prob")
+
+# Scenario 3
+df3 <- as.data.frame(as.table(TransitionMatrix3))
+names(df3) <- c("From", "To", "Prob")
+
+# Leave impossible moves blank
+df1$Prob[df1$Prob == 0] <- NA
+df2$Prob[df2$Prob == 0] <- NA
+df3$Prob[df3$Prob == 0] <- NA
+
+# Heat Map of the Transition Matrix (Scenario 1)
+ggplot(df1, aes(x = To, y = From, fill = Prob)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#efe5f7", high = "purple4",
+                      trans = "log10", na.value = "white",
+                      limits = c(0.001, NA), oob = scales::squish) +
+  scale_y_discrete(limits = rev) +
+  coord_fixed() +
+  labs(x = "Space at the End of Turn",
+       y = "Space at the Start of Turn",
+       fill = "Scenario 1 \n Probability") +
+  theme_minimal(base_size = 8) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
+# Heat Map of the Transition Matrix (Scenario 2) 
+ggplot(df2, aes(x = To, y = From, fill = Prob)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#efe5f7", high = "purple4",
+                      trans = "log10", na.value = "white",
+                      limits = c(0.001, NA), oob = scales::squish) +
+  scale_y_discrete(limits = rev) +
+  coord_fixed() +
+  labs(x = "Space at the End of Turn",
+       y = "Space at the Start of Turn",
+       fill = "Scenario 2 \n Probability") +
+  theme_minimal(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
-# Squares ranked by long-run probability
-round(sort(pi_hat, decreasing = TRUE), 4)
-
-
-#steadyStates(Mboard)
-absorbingStates(Mboard)
-is.irreducible(Mboard)
-is.regular(Mboard)
-is.stochasticallyMonotone(Mboard)
-period(Mboard)
+# Heat Map of the Transition Matrix (Scenario 3) 
+ggplot(df3, aes(x = To, y = From, fill = Prob)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#efe5f7", high = "purple4",
+                      trans = "log10", na.value = "white",
+                      limits = c(0.001, NA), oob = scales::squish) +
+  scale_y_discrete(limits = rev) +
+  coord_fixed() +
+  labs(x = "Space at the End of Turn",
+       y = "Space at the Start of Turn",
+       fill = "Scenario 3 \n Probability") +
+  theme_minimal(base_size = 8) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 ```
 
 
 
+```{r}
+# Stationary Distribution for the three Scenarios
+pi_hat1 <- steadyStates(Mboard1)[1, ]
+pi_hat2 <- steadyStates(Mboard2)[1, ]
+pi_hat3 <- steadyStates(Mboard3)[1, ]
 
 
 
+board_names <- squares[1:40]
+board_names[31] <- "In Jail"
+
+group <- c("Other", "Brown", "Other", "Brown", "Other", "Railroad", "Light Blue", "Other",
+           "Light Blue", "Light Blue", "Other", "Pink", "Utility", "Pink", "Pink", "Railroad",
+           "Orange", "Other", "Orange", "Orange", "Other", "Red", "Other", "Red", "Red",
+           "Railroad", "Yellow", "Yellow", "Utility", "Yellow", "Turn 1", "Green", "Green",
+           "Other", "Green", "Railroad", "Other", "Dark Blue", "Other", "Dark Blue")
+
+# 40 board spaces, jail turns 2 and 3 for the three scenarios
+df_pi1 <- data.frame(space = c(board_names, "In Jail", "In Jail"),
+                    prob  = c(pi_hat1[1:40], pi_hat1[41], pi_hat1[42]),
+                    group = c(group, "Turn 2", "Turn 3"))
+
+df_pi2 <- data.frame(space = c(board_names, "In Jail", "In Jail"),
+                    prob  = c(pi_hat2[1:40], pi_hat2[41], pi_hat2[42]),
+                    group = c(group, "Turn 2", "Turn 3"))
+
+df_pi3 <- data.frame(space = c(board_names, "In Jail", "In Jail"),
+                    prob  = c(pi_hat3[1:40], pi_hat3[41], pi_hat3[42]),
+                    group = c(group, "Turn 2", "Turn 3"))
 
 
-```{r, eval = FALSE}
 
-## Simulations
-B <- 10000
-landing <- numeric(B)
-landing2 <- numeric(B)
+df_pi1$space <- factor(df_pi1$space, levels = board_names)
+df_pi2$space <- factor(df_pi1$space, levels = board_names)
+df_pi3$space <- factor(df_pi1$space, levels = board_names)
 
+group_colors <- c("Brown" = "saddlebrown", "Light Blue" = "lightskyblue",
+                  "Pink" = "deeppink3", "Orange" = "orange", "Red" = "red3",
+                  "Yellow" = "gold", "Green" = "forestgreen", "Dark Blue" = "royalblue4",
+                  "Railroad" = "black", "Utility" = "grey60", "Other" = "grey80",
+                  "Turn 1" = "grey20", "Turn 2" = "grey45", "Turn 3" = "grey65")
 
-currentstate_sim <- 1
-for (i in 1:B){
-    dice1 <- sample(1:6, size = 1, replace = TRUE)
-    dice2 <- sample(1:6, size = 1, replace = TRUE)
-    dice_sum <- sum(dice1, dice2)
-    currentstate_sim  <-  currentstate_sim + dice_sum
-    if(currentstate_sim > 40){
-      currentstate_sim <- currentstate_sim - 40
-    }
-    
-    landing[i] <- currentstate_sim
-    
-    if(dice1 == dice2){
-        dice1_2 <- sample(1:6, size = 1, replace = TRUE)
-        dice2_2 <- sample(1:6, size = 1, replace = TRUE)
-        dice_sum2 <- sum(dice1, dice2)
-    }
-}
+# Scenario 1
+ggplot(df_pi1, aes(x = space, y = prob, fill = group)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  geom_hline(yintercept = 1/40, linetype = "dashed") +
+  scale_fill_manual(values = group_colors,
+                    breaks = c("Turn 1", "Turn 2", "Turn 3"),
+                    name = "Jail") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL, y = "Stationary probability") +
+  theme_minimal(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1),
+        legend.position = c(0.1, 0.8))
 
-table(landing)/B
+# Scenario 2
+ggplot(df_pi2, aes(x = space, y = prob, fill = group)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  geom_hline(yintercept = 1/40, linetype = "dashed") +
+  scale_fill_manual(values = group_colors,
+                    breaks = c("Turn 1", "Turn 2", "Turn 3"),
+                    name = "Jail") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL, y = "Stationary probability") +
+  theme_minimal(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1),
+        legend.position = c(0.1, 0.8))
+
+# Scenario 3
+ggplot(df_pi3, aes(x = space, y = prob, fill = group)) +
+  geom_col(position = position_stack(reverse = TRUE)) +
+  geom_hline(yintercept = 1/40, linetype = "dashed") +
+  scale_fill_manual(values = group_colors,
+                    breaks = c("Turn 1", "Turn 2", "Turn 3"),
+                    name = "Jail") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = NULL, y = "Stationary probability") +
+  theme_minimal(base_size = 9) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1),
+        legend.position = c(0.1, 0.8))
 ```
 
+
+## Stationary Distribution Code 
+
+```{r}
+### Scenario 1
+# Jail: each turn in jail (states 31, 41, 42)
+round(pi_hat1[c(31, 41, 42)] * 100, 2)
+
+# Total time in jail
+jail_total1 <- sum(pi_hat1[c(31, 41, 42)])
+round(jail_total1 * 100, 2)
+
+# The 40 board spaces without jail (31,41,42)
+board1 <- pi_hat1[1:40][-31]
+
+# Three most likely spaces
+round(sort(board1, decreasing = TRUE)[1:3] * 100, 2)
+
+# Three least likely spaces
+round(sort(board1)[1:3] * 100, 2)
+
+### Scenario 2
+# Jail: each turn in jail (states 31, 41, 42)
+round(pi_hat2[c(31, 41, 42)] * 100, 2)
+
+# Total time in jail
+jail_total2 <- sum(pi_hat2[c(31, 41, 42)])
+round(jail_total2 * 100, 2)
+
+# The 40 board spaces without jail (31,41,42)
+board2 <- pi_hat2[1:40][-31]
+
+# Three most likely spaces
+round(sort(board2, decreasing = TRUE)[1:3] * 100, 2)
+
+# Three least likely spaces
+round(sort(board2)[1:3] * 100, 2)
+
+### Scenario 3
+# Jail: each turn in jail (states 31, 41, 42)
+round(pi_hat3[c(31, 41, 42)] * 100, 2)
+
+# Total time in jail
+jail_total3 <- sum(pi_hat3[c(31, 41, 42)])
+round(jail_total3 * 100, 2)
+
+# The 40 board spaces without jail (31,41,42)
+board3 <- pi_hat3[1:40][-31]
+
+# Three most likely spaces
+round(sort(board3, decreasing = TRUE)[1:3] * 100, 2)
+
+# Three least likely spaces
+round(sort(board3)[1:3] * 100, 2)
+```
+
+
+```{r}
+# Simulate 100,000 turns starting on GO
+set.seed(123)
+turns1 <- rmarkovchain(n = 1000000, object = Mboard1, t0 = "GO")
+turns2 <- rmarkovchain(n = 1000000, object = Mboard2, t0 = "GO")
+turns3 <- rmarkovchain(n = 1000000, object = Mboard3, t0 = "GO")
+
+
+sim_prop1 <- table(factor(turns1, levels = squares)) / 1000000
+sim_prop2 <- table(factor(turns2, levels = squares)) / 1000000
+sim_prop3 <- table(factor(turns3, levels = squares)) / 1000000
+
+
+df_sim1 <- data.frame(space      = squares,
+                     stationary = pi_hat1,
+                     simulated  = as.numeric(sim_prop1),
+                     group      = c(group, "Turn 2", "Turn 3"))
+
+df_sim2 <- data.frame(space      = squares,
+                     stationary = pi_hat2,
+                     simulated  = as.numeric(sim_prop2),
+                     group      = c(group, "Turn 2", "Turn 3"))
+
+df_sim3 <- data.frame(space      = squares,
+                     stationary = pi_hat3,
+                     simulated  = as.numeric(sim_prop3),
+                     group      = c(group, "Turn 2", "Turn 3"))
+
+
+ggplot(df_sim1, aes(x = stationary, y = simulated, color = group)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(size = 2) +
+  scale_color_manual(values = group_colors, guide = "none") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  coord_fixed() +
+  labs(x = "Stationary probability",
+       y = "Simulated proportion of turns") +
+  theme_minimal()
+
+ggplot(df_sim2, aes(x = stationary, y = simulated, color = group)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(size = 2) +
+  scale_color_manual(values = group_colors, guide = "none") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  coord_fixed() +
+  labs(x = "Stationary probability",
+       y = "Simulated proportion of turns") +
+  theme_minimal()
+
+ggplot(df_sim3, aes(x = stationary, y = simulated, color = group)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", color = "grey50") +
+  geom_point(size = 2) +
+  scale_color_manual(values = group_colors, guide = "none") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  coord_fixed() +
+  labs(x = "Stationary probability",
+       y = "Simulated proportion of turns") +
+  theme_minimal()
+```
 
 
